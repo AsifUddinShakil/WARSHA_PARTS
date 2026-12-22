@@ -2,8 +2,144 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Cairo', 'Tajawal', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+    --font-display: 'Tajawal', 'Cairo', ui-sans-serif, system-ui, sans-serif;
+
+    --color-brand-50: #eef6fb;
+    --color-brand-100: #d5e7f3;
+    --color-brand-200: #a9cfe7;
+    --color-brand-300: #6fa9d1;
+    --color-brand-400: #2975ac;
+    --color-brand-500: #20648f;
+    --color-brand-600: #1a4f75;
+    --color-brand-700: #153f5d;
+    --color-brand-800: #102f45;
+    --color-brand-900: #0b1f2d;
+
+    --color-gold-200: #fdeeb8;
+    --color-gold-300: #fad870;
+    --color-gold-400: #f5ce5a;
+    --color-gold-500: #e6b73a;
+
+    --color-danger-500: #f44336;
+    --color-danger-600: #d9362b;
+    --color-success-500: #198754;
+    --color-success-600: #146c43;
+}
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply bg-slate-100 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-100;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg border border-transparent px-3.5 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-slate-900;
+    }
+
+    .btn-primary {
+        @apply bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-800;
+    }
+
+    .btn-gold {
+        @apply bg-gold-400 text-brand-900 shadow-sm hover:bg-gold-500;
+    }
+
+    .btn-ghost {
+        @apply border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800;
+    }
+
+    .btn-danger {
+        @apply bg-danger-500 text-white shadow-sm hover:bg-danger-600;
+    }
+
+    .btn-sm {
+        @apply px-2.5 py-1.5 text-xs;
+    }
+
+    .label {
+        @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400;
+    }
+
+    .input {
+        @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm placeholder:text-slate-400 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-400/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500;
+    }
+
+    .card {
+        @apply rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900;
+    }
+
+    .card-header {
+        @apply flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-slate-800;
+    }
+
+    .badge {
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+    }
+
+    .badge-success {
+        @apply bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300;
+    }
+
+    .badge-danger {
+        @apply bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300;
+    }
+
+    .badge-warning {
+        @apply bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300;
+    }
+
+    .badge-muted {
+        @apply bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300;
+    }
+
+    .badge-brand {
+        @apply bg-brand-50 text-brand-700 dark:bg-brand-400/10 dark:text-brand-200;
+    }
+
+    .table {
+        @apply w-full border-collapse text-sm;
+    }
+
+    .table thead th {
+        @apply whitespace-nowrap border-b border-slate-200 bg-slate-50 px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400;
+    }
+
+    .table tbody td {
+        @apply border-b border-slate-100 px-4 py-3 align-middle dark:border-slate-800/70;
+    }
+
+    .table tbody tr:hover {
+        @apply bg-slate-50/70 dark:bg-slate-800/40;
+    }
+
+    .nav-link {
+        @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white;
+    }
+
+    .nav-link-active {
+        @apply bg-brand-600 text-white shadow-sm hover:bg-brand-600 hover:text-white dark:bg-brand-500 dark:hover:bg-brand-500;
+    }
+
+    .nav-section {
+        @apply px-3 pb-2 pt-5 text-[11px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500;
+    }
+
+    .mono {
+        @apply font-mono text-[12px] text-slate-600 dark:text-slate-300;
+    }
 }

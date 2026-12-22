@@ -1,3 +1,9 @@
+<IfModule mod_authz_core.c>
+    # The application root denies direct access; the public dir is the only
+    # entry point and must re-grant it.
+    Require all granted
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

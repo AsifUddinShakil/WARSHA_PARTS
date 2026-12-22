@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="vendor/autoload.php"
@@ -32,5 +32,9 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="API_STATIC_KEY" value="test-api-key"/>
+        <env name="API_AUTH_HEADER_KEY" value="X-Api-Key"/>
+        <env name="API_AUTH_HEADER_EMAIL" value="X-User-Email"/>
+        <env name="COUNTRY_UNRESOLVED" value="allow"/>
     </php>
 </phpunit>
