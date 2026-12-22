@@ -1,0 +1,11 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "E:\\SERVER\\PARTS_REFACTOR\\php\\php.exe",
+            "args": [
+                "E:\\SERVER\\PARTS_REFACTOR\\htdocs\\WARSHA_PARTS\\artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}
