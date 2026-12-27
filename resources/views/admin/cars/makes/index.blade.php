@@ -38,6 +38,7 @@
                     <tr>
                         <th>Name (EN)</th>
                         <th>Name (AR)</th>
+                        <th>Taqdeer discount</th>
                         <th>Models</th>
                         <th>Status</th>
                         <th></th>
@@ -45,9 +46,18 @@
                 </thead>
                 <tbody>
                     @forelse ($makes as $make)
+                        @php $makeDiscount = $make->valuationSetting?->taqdeer_discount; @endphp
                         <tr>
                             <td class="font-medium text-slate-900 dark:text-white">{{ $make->name_en }}</td>
-                            <td dir="rtl">{{ $make->name_ar ?: '?' }}</td>
+                            <td dir="rtl">@if ($make->name_ar){{ $make->name_ar }}@else<span class="text-blue-500 dark:text-blue-400">null</span>@endif</td>
+                            <td class="text-xs">
+                                @if ($makeDiscount !== null)
+                                    <span class="font-semibold text-slate-800 dark:text-slate-100">{{ rtrim(rtrim(number_format((float) $makeDiscount * 100, 2), '0'), '.') }}%</span>
+                                    <span class="ml-1 font-mono text-slate-400">({{ number_format((float) $makeDiscount, 2) }})</span>
+                                @else
+                                    <span class="text-blue-500 dark:text-blue-400">null</span>
+                                @endif
+                            </td>
                             <td>{{ $make->models_count }}</td>
                             <td>
                                 <span @class(['badge', 'badge-success' => $make->is_active, 'badge-muted' => ! $make->is_active])>{{ $make->is_active ? 'Active' : 'Inactive' }}</span>
@@ -64,7 +74,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="py-8 text-center text-sm text-slate-500">No car makes found.</td></tr>
+                        <tr><td colspan="6" class="py-8 text-center text-sm text-slate-500">No car makes found.</td></tr>
                     @endforelse
                 </tbody>
             </table>

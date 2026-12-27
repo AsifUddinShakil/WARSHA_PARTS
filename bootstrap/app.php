@@ -6,6 +6,7 @@ use App\Http\Middleware\ApiRequestLogMiddleware;
 use App\Http\Middleware\EnsureOrgAuth;
 use App\Http\Middleware\EnsureOrgQuota;
 use App\Http\Middleware\EnsurePanelAdmin;
+use App\Http\Middleware\SetPanelLocale;
 use App\Http\Middleware\TemporaryApiKeyAuthMiddleware;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
@@ -32,6 +33,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'org.auth' => EnsureOrgAuth::class,
             'org.quota' => EnsureOrgQuota::class,
             'panel.admin' => EnsurePanelAdmin::class,
+        ]);
+
+        $middleware->web(append: [
+            SetPanelLocale::class,
         ]);
 
         $middleware->api(prepend: [

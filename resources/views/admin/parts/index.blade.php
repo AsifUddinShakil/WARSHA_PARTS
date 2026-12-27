@@ -57,13 +57,21 @@
                 @forelse ($parts as $part)
                     @php
                         $card = $part->card;
-                        $cardDetails = $card ? collect([
+                        $cardDetailsEn = $card ? collect([
                             $card->category?->name_en,
                             $card->name?->name_en,
                             $card->feature?->name_en,
                             $card->option?->name_en,
                             $card->alias?->name_en,
                             $card->location?->name_en,
+                        ])->filter(fn ($value) => filled($value))->implode(' - ') : null;
+                        $cardDetailsAr = $card ? collect([
+                            $card->category?->name_ar,
+                            $card->name?->name_ar,
+                            $card->feature?->name_ar,
+                            $card->option?->name_ar,
+                            $card->alias?->name_ar,
+                            $card->location?->name_ar,
                         ])->filter(fn ($value) => filled($value))->implode(' - ') : null;
                         $latestPrice = $part->prices->first();
                         $alternatives = $part->alternativeLinksA->map(fn ($link) => $link->partB)->merge($part->alternativeLinksB->map(fn ($link) => $link->partA))->filter()->unique('part_number')->sortBy('part_number')->values();
@@ -114,10 +122,11 @@
                             </td>
                             <td>
                                 <div class="font-semibold text-slate-800 dark:text-slate-100">{{ $part->name_en }}</div>
-                                <div class="text-xs text-slate-500 dark:text-slate-400">{{ $part->name_ar ?: '�' }}</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400">{{ $part->name_ar ?: '—' }}</div>
                             </td>
                             <td class="max-w-md">
-                                <div class="text-sm text-slate-700 dark:text-slate-200">{{ $cardDetails ?: '�' }}</div>
+                                <div class="text-sm text-slate-700 dark:text-slate-200">{{ $cardDetailsEn ?: '—' }}</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400" dir="rtl">{{ $cardDetailsAr ?: '—' }}</div>
                             </td>
                             <td>
                                 <span @class(['badge', 'badge-success' => $part->is_active, 'badge-muted' => ! $part->is_active])>{{ $part->is_active ? 'active' : 'inactive' }}</span>
@@ -184,7 +193,7 @@
                                                                 <td class="px-4 py-2.5 font-mono text-xs text-slate-700 dark:text-slate-200">{{ optional($price->effective_date)->toDateString() }}</td>
                                                                 <td class="px-4 py-2.5 font-semibold text-slate-900 dark:text-white">{{ number_format((float) $price->price_amount, 2) }}</td>
                                                                 <td class="px-4 py-2.5 text-slate-700 dark:text-slate-200">{{ $price->currency_code }}</td>
-                                                                <td class="px-4 py-2.5 text-slate-600 dark:text-slate-300">{{ $price->source ?: '�' }}</td>
+                                                                <td class="px-4 py-2.5 text-slate-600 dark:text-slate-300">{{ $price->source ?: '—' }}</td>
                                                                 <td class="px-4 py-2.5 font-mono text-xs text-slate-500 dark:text-slate-400">{{ $price->created_by ?: 'system' }}</td>
                                                                 <td class="px-4 py-2.5">
                                                                     <div class="flex items-center justify-end gap-2">
@@ -280,7 +289,7 @@
                                                                     <a href="{{ route('panel.parts.edit', $alt->part_number) }}" class="mono text-xs font-semibold text-primary-700 hover:underline dark:text-primary-300">{{ $alt->part_number }}</a>
                                                                     <span class="text-sm text-slate-700 dark:text-slate-200">{{ $alt->name_en }}</span>
                                                                 </div>
-                                                                <div class="truncate text-xs text-slate-500 dark:text-slate-400">{{ $altCardDetails ?: ($alt->name_ar ?: '�') }}</div>
+                                                                <div class="truncate text-xs text-slate-500 dark:text-slate-400">{{ $altCardDetails ?: ($alt->name_ar ?: '—') }}</div>
                                                             </div>
                                                             <form method="POST" action="{{ route('panel.parts.alternatives.destroy', [$part, $alt->part_number]) }}" onsubmit="return confirm('Unlink this alternative? This only removes the link.')">
                                                                 @csrf
@@ -311,7 +320,7 @@
                                                                 <p class="text-sm text-slate-800 dark:text-slate-100">{{ $log->message ?: $log->action }}</p>
                                                                 <span class="shrink-0 text-[11px] text-slate-400">{{ optional($log->created_at)->format('Y-m-d H:i') }}</span>
                                                             </div>
-                                                            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400"><span class="font-mono">{{ $log->action }}</span> � {{ $log->actor_email ?: 'system' }}</p>
+                                                            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400"><span class="font-mono">{{ $log->action }}</span> — {{ $log->actor_email ?: 'system' }}</p>
                                                         </div>
                                                     @endforeach
                                                 </div>

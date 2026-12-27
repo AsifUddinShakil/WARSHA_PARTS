@@ -9,6 +9,7 @@ use App\Http\Controllers\Panel\CarVariantController;
 use App\Http\Controllers\Panel\CountryController;
 use App\Http\Controllers\Panel\DashboardController;
 use App\Http\Controllers\Panel\DependencyController;
+use App\Http\Controllers\Panel\LanguageController;
 use App\Http\Controllers\Panel\LogController;
 use App\Http\Controllers\Panel\OrganizationController;
 use App\Http\Controllers\Panel\OrgSubscriptionController;
@@ -51,6 +52,7 @@ Route::prefix('admin')->name('panel.')->group(function () {
     Route::get('login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('login', [AuthController::class, 'login'])->name('login.attempt');
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+    Route::post('language', [LanguageController::class, 'update'])->name('language');
 
     Route::middleware('panel.admin')->group(function () {
         Route::get('/', DashboardController::class)->name('dashboard');

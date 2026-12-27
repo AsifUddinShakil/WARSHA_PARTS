@@ -20,7 +20,7 @@ class CarModelController extends PanelController
     public function index(Request $request): View
     {
         $models = CarModel::query()
-            ->with('make')
+            ->with(['make.valuationSetting'])
             ->when($request->filled('make_id'), fn ($q) => $q->where('make_id', $request->string('make_id')))
             ->when($request->filled('search'), function ($query) use ($request): void {
                 $term = trim((string) $request->string('search'));

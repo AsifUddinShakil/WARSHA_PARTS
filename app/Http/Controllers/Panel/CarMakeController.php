@@ -23,6 +23,7 @@ class CarMakeController extends PanelController
     public function index(Request $request): View
     {
         $makes = CarMake::query()
+            ->with('valuationSetting')
             ->when($request->filled('search'), function ($query) use ($request): void {
                 $term = trim((string) $request->string('search'));
                 $query->where(function ($inner) use ($term): void {
@@ -139,12 +140,15 @@ class CarMakeController extends PanelController
     public function updateValuation(Request $request, CarMake $carMake): RedirectResponse
     {
         $data = $request->validate([
-            'taqdeer_discount' => ['nullable', 'numeric', 'min:0', 'max:1'],
+            'taqdeer_discount' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'region_factors' => ['sometimes', 'array'],
             'region_factors.*' => ['nullable', 'numeric'],
             'condition_factors' => ['sometimes', 'array'],
             'condition_factors.*' => ['nullable', 'numeric'],
         ]);
+        if (array_key_exists('taqdeer_discount', $data) && $data['taqdeer_discount'] !== null && $data['taqdeer_discount'] !== '') {
+            $data['taqdeer_discount'] = (float) $data['taqdeer_discount'] / 100;
+        }
         $actor = $this->actorResolver->optionalEmail($request);
 
         DB::transaction(function () use ($carMake, $data, $actor): void {

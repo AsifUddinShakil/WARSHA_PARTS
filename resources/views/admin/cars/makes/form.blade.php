@@ -93,9 +93,9 @@
                     <form method="POST" action="{{ route('panel.car-makes.valuation.update', $make) }}" class="p-5 space-y-4">
                         @csrf @method('PATCH')
                         <div>
-                            <label class="label" for="taqdeer_discount">Taqdeer discount (ratio)</label>
-                            <input id="taqdeer_discount" name="taqdeer_discount" type="number" step="0.0001" min="0" max="1" value="{{ old('taqdeer_discount', $make->valuationSetting->taqdeer_discount ?? '0.0000') }}" class="input max-w-xs">
-                            <p class="mt-1 text-xs text-slate-500">Models can override this (model discount wins when set).</p>
+                            <label class="label" for="taqdeer_discount">Taqdeer discount (%)</label>
+                            <input id="taqdeer_discount" name="taqdeer_discount" type="number" step="0.01" min="0" max="100" value="{{ old('taqdeer_discount', isset($make->valuationSetting->taqdeer_discount) ? rtrim(rtrim(number_format((float) $make->valuationSetting->taqdeer_discount * 100, 4, '.', ''), '0'), '.') : '0') }}" class="input max-w-xs" placeholder="e.g. 10">
+                            <p class="mt-1 text-xs text-slate-500">Enter percent (0 to 100). Stored as ratio internally. Models can override this (model discount wins when set).</p>
                         </div>
 
                         <div>

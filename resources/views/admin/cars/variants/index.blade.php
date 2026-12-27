@@ -8,7 +8,7 @@
         <div class="card-header">
             <div>
                 <h2 class="text-sm font-bold text-slate-900 dark:text-white">Car variants</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">{{ $variants->total() }} variants (year/engine/trim). These are the fitment targets.</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">{{ $variants->total() }} variants (year/engine/class). These are the fitment targets.</p>
             </div>
             <a href="{{ route('panel.car-variants.create') }}" class="btn btn-primary btn-sm">New variant</a>
         </div>
@@ -16,14 +16,14 @@
             <form method="GET" action="{{ route('panel.car-variants.index') }}" class="flex flex-wrap items-end gap-3">
                 <div class="min-w-[12rem] flex-1">
                     <label class="label" for="search">Search</label>
-                    <input id="search" name="search" value="{{ $filters['search'] ?? '' }}" class="input" placeholder="Model, engine, trim">
+                    <input id="search" name="search" value="{{ $filters['search'] ?? '' }}" class="input" placeholder="Model, engine, class">
                 </div>
                 <div class="min-w-[14rem]">
                     <label class="label" for="model_id">Model</label>
                     <select id="model_id" name="model_id" class="input">
                         <option value="">All models</option>
                         @foreach ($models as $m)
-                            <option value="{{ $m->model_id }}" @selected(($filters['model_id'] ?? '') === $m->model_id)>{{ $m->make?->name_en }} ? {{ $m->name_en }}</option>
+                            <option value="{{ $m->model_id }}" @selected(($filters['model_id'] ?? '') === $m->model_id)>{{ $m->make?->name_en }} - {{ $m->name_en }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -41,14 +41,14 @@
         </div>
         <div class="overflow-x-auto">
             <table class="table">
-                <thead><tr><th>Make / Model</th><th>Years</th><th>Engine</th><th>Trim</th><th>Status</th><th></th></tr></thead>
+                <thead><tr><th>Make / Model</th><th>Years</th><th>Engine</th><th>Class</th><th>Status</th><th></th></tr></thead>
                 <tbody>
                     @forelse ($variants as $variant)
                         <tr>
-                            <td class="font-medium text-slate-900 dark:text-white">{{ $variant->carModel?->make?->name_en }} ? {{ $variant->carModel?->name_en }}</td>
-                            <td>{{ $variant->year_from ?: '?' }}{{ $variant->year_to ? '?'.$variant->year_to : '' }}</td>
-                            <td>{{ $variant->engine ?: '?' }}</td>
-                            <td>{{ $variant->trim ?: '?' }}</td>
+                            <td class="font-medium text-slate-900 dark:text-white">{{ $variant->carModel?->make?->name_en }} - {{ $variant->carModel?->name_en }}</td>
+                            <td>@if ($variant->year_from){{ $variant->year_from }}{{ $variant->year_to ? '-'.$variant->year_to : '' }}@else<span class="text-blue-500 dark:text-blue-400">null</span>@endif</td>
+                            <td>@if ($variant->engine){{ $variant->engine }}@else<span class="text-blue-500 dark:text-blue-400">null</span>@endif</td>
+                            <td>@if ($variant->trim){{ $variant->trim }}@else<span class="text-blue-500 dark:text-blue-400">null</span>@endif</td>
                             <td><span @class(['badge', 'badge-success' => $variant->is_active, 'badge-muted' => ! $variant->is_active])>{{ $variant->is_active ? 'Active' : 'Inactive' }}</span></td>
                             <td class="text-end">
                                 <div class="flex justify-end gap-2">

@@ -1,4 +1,5 @@
 @php
+    $panelLocale = app()->getLocale();
     $nav = [
         ['section' => 'Overview'],
         ['label' => 'Dashboard', 'route' => 'panel.dashboard', 'icon' => 'm2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75'],
@@ -67,7 +68,7 @@
 @endphp
 
 <!DOCTYPE html>
-<html lang="en" dir="ltr" class="h-full scroll-smooth">
+<html lang="{{ $panelLocale }}" dir="{{ $panelLocale === 'ar' ? 'rtl' : 'ltr' }}" class="h-full scroll-smooth">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -83,9 +84,6 @@
             if (theme === 'dark' || (! theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                 document.documentElement.classList.add('dark');
             }
-            if (localStorage.getItem('wp-dir') === 'rtl') {
-                document.documentElement.setAttribute('dir', 'rtl');
-            }
         })();
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -96,7 +94,7 @@
 
     <aside
         class="fixed inset-y-0 start-0 z-40 flex w-72 max-w-[85vw] flex-col border-e border-slate-200 bg-white transition-transform duration-200 dark:border-slate-800 dark:bg-slate-900 lg:static lg:z-auto lg:w-auto"
-        :class="sidebar ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full lg:translate-x-0'"
+        :class="sidebar ? 'max-lg:translate-x-0' : 'max-lg:-translate-x-full max-lg:rtl:translate-x-full'"
     >
         <div class="flex items-center gap-3 border-b border-slate-200 px-5 py-5 dark:border-slate-800">
             <div class="grid h-11 w-11 place-items-center rounded-2xl bg-brand-600 text-lg font-extrabold text-white shadow-sm">
@@ -133,7 +131,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}" />
                             </svg>
                             <span class="flex-1 text-start">{{ $item['label'] }}</span>
-                            <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform" :class="open ? 'rotate-90' : ''" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform" :class="open ? 'rotate-90 rtl:-rotate-90' : ''" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
                             </svg>
                         </button>
@@ -198,9 +196,15 @@
                 </div>
 
                 <div class="ms-auto flex items-center gap-1.5">
-                    <button type="button" onclick="toggleDirection()" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" title="Toggle direction" aria-label="Toggle direction">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
-                    </button>
+                    <div class="flex items-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-700 dark:bg-slate-800">
+                        @foreach (['ar' => 'AR', 'en' => 'EN'] as $code => $label)
+                            <form method="POST" action="{{ route('panel.language') }}">
+                                @csrf
+                                <input type="hidden" name="locale" value="{{ $code }}">
+                                <button type="submit" @class(['rounded-md px-2 py-1 text-xs font-bold transition', 'bg-brand-600 text-white shadow-sm' => $panelLocale === $code, 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white' => $panelLocale !== $code])>{{ $label }}</button>
+                            </form>
+                        @endforeach
+                    </div>
                     <button type="button" onclick="toggleTheme()" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" title="Toggle theme" aria-label="Toggle theme">
                         <svg class="h-5 w-5 dark:hidden" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"/></svg>
                         <svg class="hidden h-5 w-5 dark:block" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"/></svg>

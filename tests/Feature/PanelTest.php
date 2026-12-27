@@ -440,6 +440,12 @@ class PanelTest extends TestCase
             '/admin/logs/'.DB::table('api_request_logs')->value('id'),
             '/admin/response-fields',
             '/admin/response-fields/parts.list',
+            '/admin/car-makes',
+            '/admin/car-makes/create',
+            '/admin/car-models',
+            '/admin/car-models/create',
+            '/admin/car-variants',
+            '/admin/car-variants/create',
             '/admin/profile',
         ];
 
@@ -449,6 +455,74 @@ class PanelTest extends TestCase
 
         $this->actingAs($user)->get('/admin/access-overrides/'.DB::table('access_overrides')->value('id').'/edit')->assertOk();
         $this->actingAs($user)->get('/admin/subscriptions/'.DB::table('subscriptions')->value('id').'/edit')->assertOk();
+    }
+
+    public function test_panel_sidebar_off_canvas_transform_is_scoped_to_mobile(): void
+    {
+        $response = $this->actingAs($this->adminUser())->get('/admin');
+
+        $response->assertOk()
+            ->assertSee('max-lg:-translate-x-full', false)
+            ->assertSee('max-lg:rtl:translate-x-full', false)
+            ->assertSee('max-lg:translate-x-0', false)
+            ->assertSee(":class=\"sidebar ? 'max-lg:translate-x-0' : 'max-lg:-translate-x-full max-lg:rtl:translate-x-full'\"", false)
+            ->assertDontSee("'rtl:translate-x-full'", false);
+    }
+
+    public function test_panel_can_switch_between_arabic_and_english(): void
+    {
+        $user = $this->adminUser();
+
+        $this->post('/admin/language', ['locale' => 'ar'])
+            ->assertRedirect()
+            ->assertCookie('panel_locale', 'ar');
+
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertSee('lang="ar" dir="rtl"', false)
+            ->assertSee('تسجيل الدخول');
+
+        $this->post('/admin/language', ['locale' => 'en'])->assertRedirect();
+
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertSee('lang="en" dir="ltr"', false)
+            ->assertSee('Sign in');
+
+        $this->actingAs($user)->get('/admin')
+            ->assertOk()
+            ->assertSee('lang="en" dir="ltr"', false)
+            ->assertSee('Dashboard')
+            ->assertSee('name="locale" value="ar"', false)
+            ->assertSee('name="locale" value="en"', false);
+
+        $this->actingAs($user)->post('/admin/language', ['locale' => 'ar'])
+            ->assertRedirect()
+            ->assertCookie('panel_locale', 'ar');
+        $this->assertSame('ar', session('panel_locale'));
+
+        $this->actingAs($user)->get('/admin')
+            ->assertOk()
+            ->assertSee('lang="ar" dir="rtl"', false)
+            ->assertSee('لوحة التحكم')
+            ->assertSee('بطاقات القطع')
+            ->assertSee('الخدمات')
+            ->assertDontSee('>Dashboard<', false);
+
+        $this->actingAs($user)->post('/admin/language', ['locale' => 'en'])->assertRedirect();
+
+        $this->actingAs($user)->get('/admin')
+            ->assertOk()
+            ->assertSee('lang="en" dir="ltr"', false)
+            ->assertSee('Dashboard');
+
+        $this->actingAs($user)->get('/admin?lang=ar')
+            ->assertOk()
+            ->assertSee('lang="ar" dir="rtl"', false)
+            ->assertSee('لوحة التحكم');
+
+        $this->actingAs($user)->from('/admin')->post('/admin/language', ['locale' => 'fr'])
+            ->assertSessionHasErrors('locale');
     }
 
     public function test_panel_can_link_unlink_alternatives_and_view_part_log(): void
@@ -512,16 +586,17 @@ class PanelTest extends TestCase
         $cardId = (string) Str::uuid();
 
         foreach ([
-            ['part_categories', 'category_id', $categoryId, 'Filters'],
-            ['part_names', 'name_id', $nameId, 'Oil Filter'],
-            ['part_features', 'feature_id', $featureId, 'Standard'],
-            ['part_options', 'option_id', $optionId, 'OEM'],
-            ['part_aliases', 'alias_id', $aliasId, 'filter'],
-            ['part_locations', 'location_id', $locationId, 'Front Center'],
-        ] as [$table, $key, $id, $nameEn]) {
+            ['part_categories', 'category_id', $categoryId, 'Filters', 'فلاتر'],
+            ['part_names', 'name_id', $nameId, 'Oil Filter', 'فلتر زيت'],
+            ['part_features', 'feature_id', $featureId, 'Standard', 'قياسي'],
+            ['part_options', 'option_id', $optionId, 'OEM', 'الشركة المصنعة'],
+            ['part_aliases', 'alias_id', $aliasId, 'filter', 'فلتر'],
+            ['part_locations', 'location_id', $locationId, 'Front Center', 'أمامي وسط'],
+        ] as [$table, $key, $id, $nameEn, $nameAr]) {
             DB::table($table)->insert([
                 $key => $id,
                 'name_en' => $nameEn,
+                'name_ar' => $nameAr,
                 'is_active' => 1,
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -579,6 +654,7 @@ class PanelTest extends TestCase
         $response->assertOk()
             ->assertSee('PN-100')
             ->assertSee('Filters - Oil Filter - Standard - OEM - filter - Front Center')
+            ->assertSee('فلاتر - فلتر زيت - قياسي - الشركة المصنعة - فلتر - أمامي وسط')
             ->assertSee('2 prices')
             ->assertSee('Latest 31.00 SAR')
             ->assertSee('2026-03-01')
@@ -809,7 +885,7 @@ class PanelTest extends TestCase
         $this->assertDatabaseHas('car_make_alternative_names', ['make_id' => $make->make_id, 'locale' => 'en', 'name' => 'TOYOTA ALT']);
 
         $this->actingAs($user)->patch('/admin/car-makes/'.$make->make_id.'/valuation', [
-            'taqdeer_discount' => '0.2500',
+            'taqdeer_discount' => '25',
             'region_factors' => ['east' => '0.2000', 'west' => '0.1000'],
             'condition_factors' => ['accident_none' => '0.0000', 'paint_bumper' => '-0.2000'],
         ])->assertRedirect();
@@ -823,7 +899,7 @@ class PanelTest extends TestCase
             'name_en' => 'Camry',
             'name_ar' => '?????',
             'class' => 'SE',
-            'taqdeer_discount' => '0.1000',
+            'taqdeer_discount' => '10',
             'is_active' => '1',
         ])->assertRedirect();
 

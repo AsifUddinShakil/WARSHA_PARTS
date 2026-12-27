@@ -16,12 +16,4 @@ window.toggleTheme = () => {
     localStorage.setItem('wp-theme', isDark ? 'dark' : 'light');
 };
 
-window.toggleDirection = () => {
-    const next = root.getAttribute('dir') === 'rtl' ? 'ltr' : 'rtl';
-    root.setAttribute('dir', next);
-    localStorage.setItem('wp-dir', next);
-};
 
-if (localStorage.getItem('wp-dir') === 'rtl') {
-    root.setAttribute('dir', 'rtl');
-}

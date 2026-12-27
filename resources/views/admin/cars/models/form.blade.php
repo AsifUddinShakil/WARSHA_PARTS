@@ -34,7 +34,7 @@
                     @endif
                 </div>
                 <div>
-                    <label class="label" for="class">Class / trim group (optional)</label>
+                    <label class="label" for="class">Class (optional)</label>
                     <input id="class" name="class" value="{{ old('class', $model->class) }}" class="input">
                 </div>
                 <div>
@@ -46,8 +46,9 @@
                     <input id="name_ar" name="name_ar" dir="rtl" value="{{ old('name_ar', $model->name_ar) }}" class="input">
                 </div>
                 <div>
-                    <label class="label" for="taqdeer_discount">Taqdeer discount (ratio, optional override)</label>
-                    <input id="taqdeer_discount" name="taqdeer_discount" type="number" step="0.0001" min="0" max="1" value="{{ old('taqdeer_discount', $model->taqdeer_discount) }}" class="input" placeholder="inherit from make">
+                    <label class="label" for="taqdeer_discount">Taqdeer discount (%, optional override)</label>
+                    <input id="taqdeer_discount" name="taqdeer_discount" type="number" step="0.01" min="0" max="100" value="{{ old('taqdeer_discount', $model->taqdeer_discount !== null ? rtrim(rtrim(number_format((float) $model->taqdeer_discount * 100, 4, '.', ''), '0'), '.') : '') }}" class="input" placeholder="inherit from make (e.g. 10)">
+                    <p class="mt-1 text-xs text-slate-500">Enter percent (0 to 100). Leave empty to inherit make discount.</p>
                 </div>
                 <label class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200 sm:col-span-2">
                     <input type="hidden" name="is_active" value="0">

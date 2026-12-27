@@ -1,5 +1,8 @@
+@php
+    $panelLocale = app()->getLocale();
+@endphp
 <!DOCTYPE html>
-<html lang="en" dir="ltr" class="h-full">
+<html lang="{{ $panelLocale }}" dir="{{ $panelLocale === 'ar' ? 'rtl' : 'ltr' }}" class="h-full">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,9 +16,6 @@
             var theme = localStorage.getItem('wp-theme');
             if (theme === 'dark' || (! theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                 document.documentElement.classList.add('dark');
-            }
-            if (localStorage.getItem('wp-dir') === 'rtl') {
-                document.documentElement.setAttribute('dir', 'rtl');
             }
         })();
     </script>
@@ -70,6 +70,16 @@
                 <a href="{{ url('/') }}" class="hover:text-brand-600 dark:hover:text-brand-300">API status</a>
                 <span>·</span>
                 <a href="{{ url('/up') }}" class="hover:text-brand-600 dark:hover:text-brand-300">Health</a>
+                <span>·</span>
+                <div class="flex items-center gap-0.5 rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900">
+                    @foreach (['ar' => 'AR', 'en' => 'EN'] as $code => $label)
+                        <form method="POST" action="{{ route('panel.language') }}">
+                            @csrf
+                            <input type="hidden" name="locale" value="{{ $code }}">
+                            <button type="submit" @class(['rounded-md px-2 py-1 text-xs font-bold transition', 'bg-brand-600 text-white' => ($panelLocale ?? 'en') === $code, 'text-slate-500 hover:text-slate-900 dark:text-slate-400' => ($panelLocale ?? 'en') !== $code])>{{ $label }}</button>
+                        </form>
+                    @endforeach
+                </div>
             </div>
         </div>
     </div>
