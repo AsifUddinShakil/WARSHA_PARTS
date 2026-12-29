@@ -182,8 +182,6 @@ Demo accounts (subscriptions/roles/overrides):
 | user_b@warshaplus.com | part_details direct only |
 | user_c@warshaplus.com | part direct only |
 | old@warshaplus.com | expired load_part |
-| visitor@warshaplus.com | override: bypass subscription only |
-| api-sub@warshaplus.com | override: bypass country + subscription |
 
 Example request:
 

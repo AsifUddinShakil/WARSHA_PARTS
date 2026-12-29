@@ -10,7 +10,10 @@
                 <h2 class="text-sm font-bold text-slate-900 dark:text-white">Part prices</h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400">{{ $prices->total() }} prices. Open a part to add/edit prices.</p>
             </div>
-            <a href="{{ route('panel.parts.index') }}" class="btn btn-primary btn-sm">Open parts</a>
+            <div class="flex items-center gap-2">
+                <a href="{{ route('panel.parts.index') }}" class="btn btn-ghost btn-sm">Open parts</a>
+                <a href="{{ route('panel.part-prices.create') }}" class="btn btn-primary btn-sm">New price</a>
+            </div>
         </div>
 
         <div class="border-b border-slate-200 p-4 dark:border-slate-800">

@@ -20,7 +20,6 @@ return new class extends Migration
             $table->string('name_ar', 100)->nullable();
             $table->string('mobile', 30)->nullable();
             $table->boolean('enable')->default(true);
-            $table->string('legacy_email', 150)->nullable()->index();
             $table->string('created_by', 150)->nullable();
             $table->string('updated_by', 150)->nullable();
             $table->dateTime('created_at')->useCurrent();

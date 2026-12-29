@@ -36,8 +36,10 @@ class PartPhotoController extends PanelController
     {
         $data = $request->validated();
         $actor = $this->actorResolver->requireEmail($request);
+        $payload = $request->photoPayload();
+        $mimeType = $request->resolvedMimeType();
 
-        $photo = DB::transaction(function () use ($part, $data, $actor): PartPhoto {
+        $photo = DB::transaction(function () use ($part, $data, $actor, $payload, $mimeType): PartPhoto {
             $photo = PartPhoto::query()->create([
                 'part_number' => $part->part_number,
                 'photo_code' => $data['photo_code'],
@@ -51,9 +53,9 @@ class PartPhotoController extends PanelController
 
             PartPhotoPayload::query()->create([
                 'photo_id' => $photo->photo_id,
-                'photo_data' => $data['image'],
-                'mime_type' => $data['mime_type'] ?? null,
-                'checksum' => hash('sha256', (string) $data['image']),
+                'photo_data' => $payload,
+                'mime_type' => $mimeType,
+                'checksum' => hash('sha256', $payload),
                 'created_at' => now(),
             ]);
 

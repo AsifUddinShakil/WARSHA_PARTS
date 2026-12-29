@@ -44,10 +44,6 @@
                             @endforeach
                         </select>
                     </div>
-                    <div>
-                        <label class="label" for="legacy_org_id">Legacy org id</label>
-                        <input id="legacy_org_id" name="legacy_org_id" value="{{ old('legacy_org_id', $organization->legacy_org_id) }}" class="input mono" placeholder="Optional, for import traceability">
-                    </div>
                 </div>
             </div>
 

@@ -18,8 +18,6 @@ return new class extends Migration
             $table->string('name_ar', 150)->nullable();
             // active | inactive | archive
             $table->string('state', 20)->default('active');
-            // Original legacy id when the row was imported from the old schema.
-            $table->string('legacy_org_id', 50)->nullable()->index();
             $table->string('created_by', 150)->nullable();
             $table->string('updated_by', 150)->nullable();
             $table->dateTime('created_at')->useCurrent();

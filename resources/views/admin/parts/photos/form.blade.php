@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="max-w-3xl">
-        <form method="POST" action="{{ route('panel.parts.photos.store', $part) }}" class="card">
+        <form method="POST" action="{{ route('panel.parts.photos.store', $part) }}" enctype="multipart/form-data" class="card" x-data="{ mode: @js(old('image') ? 'base64' : 'file') }">
             @csrf
             <div class="card-header">
                 <div>
@@ -25,15 +25,34 @@
                         <input id="source" name="source" value="{{ old('source') }}" class="input" maxlength="50" placeholder="manual / supplier">
                     </div>
                 </div>
+
                 <div>
-                    <label class="label" for="mime_type">MIME type</label>
-                    <input id="mime_type" name="mime_type" value="{{ old('mime_type', 'image/jpeg') }}" class="input font-mono" placeholder="image/jpeg">
+                    <span class="label">Image source</span>
+                    <div class="mt-2 flex flex-wrap gap-4 text-sm text-slate-700 dark:text-slate-200">
+                        <label class="inline-flex items-center gap-2">
+                            <input type="radio" name="image_source" value="file" x-model="mode" class="h-4 w-4 border-slate-300 text-brand-600 focus:ring-brand-400 dark:border-slate-600 dark:bg-slate-800">
+                            Upload file
+                        </label>
+                        <label class="inline-flex items-center gap-2">
+                            <input type="radio" name="image_source" value="base64" x-model="mode" class="h-4 w-4 border-slate-300 text-brand-600 focus:ring-brand-400 dark:border-slate-600 dark:bg-slate-800">
+                            Base64 / data URL
+                        </label>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-400">Choose one option. The image is stored in `part_photo_payloads.photo_data`.</p>
                 </div>
-                <div>
-                    <label class="label" for="image">Image data</label>
-                    <textarea id="image" name="image" rows="8" class="input font-mono text-xs" required placeholder="Base64 or data URL">{{ old('image') }}</textarea>
-                    <p class="mt-1 text-xs text-slate-400">Stored in `part_photo_payloads.photo_data` (longText). Use base64/data URL for now.</p>
+
+                <div x-show="mode === 'file'">
+                    <label class="label" for="photo_file">Image file</label>
+                    <input id="photo_file" name="photo_file" type="file" accept="image/jpeg,image/png,image/gif,image/webp,.jpg,.jpeg,.png,.gif,.webp" class="input" :required="mode === 'file'" :disabled="mode !== 'file'">
+                    <p class="mt-1 text-xs text-slate-400">JPEG, PNG, GIF, or WEBP. Max 5 MB.</p>
                 </div>
+
+                <div x-show="mode === 'base64'" x-cloak>
+                    <label class="label" for="image">Image data (base64)</label>
+                    <textarea id="image" name="image" rows="8" class="input font-mono text-xs" :required="mode === 'base64'" :disabled="mode !== 'base64'" placeholder="Base64 or data:image/...;base64,...">{{ old('image') }}</textarea>
+                    <p class="mt-1 text-xs text-slate-400">Paste raw base64 or a full data URL.</p>
+                </div>
+
                 <div>
                     <label class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
                         <input type="checkbox" name="is_approved" value="1" @checked(old('is_approved')) class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-400 dark:border-slate-600 dark:bg-slate-800">

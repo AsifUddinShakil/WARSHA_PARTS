@@ -15,8 +15,6 @@ return new class extends Migration
 
             $table->id();
             $table->string('name', 100)->unique();
-            // Original package UUID from the legacy `packages` table.
-            $table->string('legacy_package_id', 50)->nullable()->unique();
             $table->string('description', 255)->nullable();
             $table->boolean('is_active')->default(true);
             $table->string('created_by', 150)->nullable();

@@ -10,10 +10,13 @@ use App\Http\Controllers\Admin\OrgSubscriptionAdminApiController;
 use App\Http\Controllers\Admin\RoleAdminApiController;
 use App\Http\Controllers\Admin\ServiceAdminApiController;
 use App\Http\Controllers\Admin\SubscriptionAdminApiController;
+use App\Http\Controllers\Api\Blog\BlogController;
 use App\Http\Controllers\Api\Car\CarMakeController;
 use App\Http\Controllers\Api\Car\CarMarketPriceController;
 use App\Http\Controllers\Api\Car\CarModelController;
 use App\Http\Controllers\Api\Car\CarVariantController;
+use App\Http\Controllers\Api\Cms\CmsController;
+use App\Http\Controllers\Api\Monitoring\MonitoringController;
 use App\Http\Controllers\Api\PartAlternativeController;
 use App\Http\Controllers\Api\PartCardController;
 use App\Http\Controllers\Api\PartController;
@@ -21,6 +24,7 @@ use App\Http\Controllers\Api\PartFitmentController;
 use App\Http\Controllers\Api\PartLogController;
 use App\Http\Controllers\Api\PartPhotoController;
 use App\Http\Controllers\Api\PartPriceController;
+use App\Http\Controllers\Api\Qa\QaController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -80,6 +84,44 @@ Route::delete('car-variants/{carVariant}', [CarVariantController::class, 'destro
 Route::get('car-variants/{carVariant}/market-prices', [CarMarketPriceController::class, 'index'])->name('car-variants.market-prices.index');
 Route::post('car-variants/{carVariant}/market-prices', [CarMarketPriceController::class, 'store'])->name('car-variants.market-prices.store');
 Route::post('car-prices/quote', [CarMarketPriceController::class, 'quote'])->name('car-prices.quote');
+
+// Content & QA (same access pipeline, auth headers, and response envelope).
+Route::get('blog', [BlogController::class, 'index'])->name('blog.index');
+Route::post('blog', [BlogController::class, 'store'])->name('blog.store');
+Route::get('blog/{blog}/logs', [BlogController::class, 'logs'])->name('blog.logs.index');
+Route::get('blog/{blog}', [BlogController::class, 'show'])->name('blog.show');
+Route::put('blog/{blog}', [BlogController::class, 'update'])->name('blog.update');
+Route::delete('blog/{blog}', [BlogController::class, 'destroy'])->name('blog.destroy');
+
+Route::get('cms/tree', [CmsController::class, 'tree'])->name('cms.tree');
+Route::get('cms/audit-logs', [CmsController::class, 'auditLogs'])->name('cms.audit-logs.index');
+Route::post('cms/pages/{page}/reorder-sections', [CmsController::class, 'reorderSections'])->name('cms.pages.reorder-sections');
+Route::post('cms/templates/{template}/data', [CmsController::class, 'storeData'])->name('cms.templates.data.store');
+Route::get('cms/{level}', [CmsController::class, 'index'])->whereIn('level', ['products', 'pages', 'sections', 'templates'])->name('cms.nodes.index');
+Route::post('cms/{level}', [CmsController::class, 'store'])->whereIn('level', ['products', 'pages', 'sections', 'templates'])->name('cms.nodes.store');
+Route::get('cms/{level}/{node}', [CmsController::class, 'show'])->name('cms.nodes.show');
+Route::put('cms/{level}/{node}', [CmsController::class, 'update'])->name('cms.nodes.update');
+Route::delete('cms/{level}/{node}', [CmsController::class, 'destroy'])->name('cms.nodes.destroy');
+
+Route::get('qa/dashboard', [QaController::class, 'dashboard'])->name('qa.dashboard');
+Route::get('qa/logs', [QaController::class, 'logs'])->name('qa.logs.index');
+Route::get('qa/cases', [QaController::class, 'index'])->name('qa.cases.index');
+Route::post('qa/cases', [QaController::class, 'store'])->name('qa.cases.store');
+Route::post('qa/cases/{case}/runs', [QaController::class, 'storeRun'])->name('qa.cases.runs.store');
+Route::post('qa/cases/{case}/tickets', [QaController::class, 'storeTicket'])->name('qa.cases.tickets.store');
+Route::post('qa/cases/{case}/resolve-number', [QaController::class, 'resolveNumber'])->name('qa.cases.resolve-number');
+Route::get('qa/cases/{case}', [QaController::class, 'show'])->name('qa.cases.show');
+Route::put('qa/cases/{case}', [QaController::class, 'update'])->name('qa.cases.update');
+Route::delete('qa/cases/{case}', [QaController::class, 'destroy'])->name('qa.cases.destroy');
+
+Route::get('monitoring/overview', [MonitoringController::class, 'overview'])->name('monitoring.overview');
+Route::get('monitoring/checks', [MonitoringController::class, 'checks'])->name('monitoring.checks.index');
+Route::get('monitoring/checks/{code}/sample', [MonitoringController::class, 'sample'])->name('monitoring.checks.sample');
+Route::post('monitoring/checks/{code}/run', [MonitoringController::class, 'run'])->name('monitoring.checks.run');
+Route::get('monitoring/risks-issues', [MonitoringController::class, 'risksIssues'])->name('monitoring.risks-issues');
+Route::get('monitoring/counters', [MonitoringController::class, 'counters'])->name('monitoring.counters.index');
+Route::post('monitoring/alerts', [MonitoringController::class, 'storeAlert'])->name('monitoring.alerts.store');
+Route::post('monitoring/alerts/{alert}/resolve', [MonitoringController::class, 'resolveAlert'])->name('monitoring.alerts.resolve');
 
 /*
 |--------------------------------------------------------------------------

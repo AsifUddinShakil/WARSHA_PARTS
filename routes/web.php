@@ -3,14 +3,17 @@
 use App\Http\Controllers\Panel\AccessOverrideController;
 use App\Http\Controllers\Panel\AccountRoleController;
 use App\Http\Controllers\Panel\AuthController;
+use App\Http\Controllers\Panel\Blog\BlogController as BlogPanelController;
 use App\Http\Controllers\Panel\CarMakeController;
 use App\Http\Controllers\Panel\CarModelController;
 use App\Http\Controllers\Panel\CarVariantController;
+use App\Http\Controllers\Panel\Cms\CmsController as CmsPanelController;
 use App\Http\Controllers\Panel\CountryController;
 use App\Http\Controllers\Panel\DashboardController;
 use App\Http\Controllers\Panel\DependencyController;
 use App\Http\Controllers\Panel\LanguageController;
 use App\Http\Controllers\Panel\LogController;
+use App\Http\Controllers\Panel\Monitoring\MonitoringController as MonitoringPanelController;
 use App\Http\Controllers\Panel\OrganizationController;
 use App\Http\Controllers\Panel\OrgSubscriptionController;
 use App\Http\Controllers\Panel\PackageController;
@@ -25,6 +28,7 @@ use App\Http\Controllers\Panel\PartPhotoListController;
 use App\Http\Controllers\Panel\PartPriceController;
 use App\Http\Controllers\Panel\PartPriceListController;
 use App\Http\Controllers\Panel\ProfileController;
+use App\Http\Controllers\Panel\Qa\QaController as QaPanelController;
 use App\Http\Controllers\Panel\ResponseFieldController;
 use App\Http\Controllers\Panel\RoleController;
 use App\Http\Controllers\Panel\ServiceController;
@@ -156,6 +160,9 @@ Route::prefix('admin')->name('panel.')->group(function () {
 
         Route::get('parts', [PartController::class, 'index'])->name('parts.index');
         Route::get('part-prices', [PartPriceListController::class, 'index'])->name('part-prices.index');
+        Route::get('part-prices/create', [PartPriceListController::class, 'create'])->name('part-prices.create');
+        Route::post('part-prices', [PartPriceListController::class, 'store'])->name('part-prices.store');
+        Route::get('part-prices/lookup', [PartPriceListController::class, 'lookup'])->name('part-prices.lookup');
         Route::get('part-photos', [PartPhotoListController::class, 'index'])->name('part-photos.index');
         Route::get('part-logs', [PartLogListController::class, 'index'])->name('part-logs.index');
         Route::get('parts/create', [PartController::class, 'create'])->name('parts.create');
@@ -215,6 +222,37 @@ Route::prefix('admin')->name('panel.')->group(function () {
         Route::delete('car-variants/{carVariant}', [CarVariantController::class, 'destroy'])->name('car-variants.destroy');
         Route::post('car-variants/{carVariant}/market-prices', [CarVariantController::class, 'storeMarketPrice'])->name('car-variants.market-prices.store');
         Route::delete('car-variants/{carVariant}/market-prices/{marketPrice}', [CarVariantController::class, 'destroyMarketPrice'])->name('car-variants.market-prices.destroy');
+
+        // Content & QA
+        Route::get('blog', [BlogPanelController::class, 'index'])->name('blog.index');
+        Route::get('blog/create', [BlogPanelController::class, 'create'])->name('blog.create');
+        Route::post('blog', [BlogPanelController::class, 'store'])->name('blog.store');
+        Route::get('blog/{blog}/edit', [BlogPanelController::class, 'edit'])->name('blog.edit');
+        Route::patch('blog/{blog}', [BlogPanelController::class, 'update'])->name('blog.update');
+        Route::delete('blog/{blog}', [BlogPanelController::class, 'destroy'])->name('blog.destroy');
+
+        Route::get('cms', [CmsPanelController::class, 'index'])->name('cms.index');
+        Route::post('cms/{level}', [CmsPanelController::class, 'storeNode'])->whereIn('level', ['products', 'pages', 'sections', 'templates'])->name('cms.nodes.store');
+        Route::patch('cms/{level}/{node}', [CmsPanelController::class, 'updateNode'])->name('cms.nodes.update');
+        Route::delete('cms/{level}/{node}', [CmsPanelController::class, 'destroyNode'])->name('cms.nodes.destroy');
+        Route::post('cms/pages/{page}/reorder-sections', [CmsPanelController::class, 'reorderSections'])->name('cms.pages.reorder-sections');
+        Route::post('cms/templates/{template}/data', [CmsPanelController::class, 'storeData'])->name('cms.templates.data.store');
+
+        Route::get('qa', [QaPanelController::class, 'index'])->name('qa.index');
+        Route::get('qa/logs', [QaPanelController::class, 'logs'])->name('qa.logs');
+        Route::get('qa/create', [QaPanelController::class, 'create'])->name('qa.create');
+        Route::post('qa', [QaPanelController::class, 'store'])->name('qa.store');
+        Route::get('qa/{case}/edit', [QaPanelController::class, 'edit'])->name('qa.edit');
+        Route::patch('qa/{case}', [QaPanelController::class, 'update'])->name('qa.update');
+        Route::delete('qa/{case}', [QaPanelController::class, 'destroy'])->name('qa.destroy');
+        Route::post('qa/{case}/runs', [QaPanelController::class, 'storeRun'])->name('qa.runs.store');
+        Route::post('qa/{case}/tickets', [QaPanelController::class, 'storeTicket'])->name('qa.tickets.store');
+        Route::post('qa/{case}/resolve-number', [QaPanelController::class, 'resolveNumber'])->name('qa.resolve-number');
+
+        Route::get('monitoring', [MonitoringPanelController::class, 'index'])->name('monitoring.index');
+        Route::post('monitoring/checks/{code}/run', [MonitoringPanelController::class, 'run'])->name('monitoring.checks.run');
+        Route::post('monitoring/alerts', [MonitoringPanelController::class, 'storeAlert'])->name('monitoring.alerts.store');
+        Route::post('monitoring/alerts/{alert}/resolve', [MonitoringPanelController::class, 'resolveAlert'])->name('monitoring.alerts.resolve');
 
         Route::get('logs', [LogController::class, 'index'])->name('logs.index');
         Route::get('logs/{id}', [LogController::class, 'show'])->name('logs.show');

@@ -20,9 +20,6 @@
             </div>
             <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
                 <span class="mono">{{ $organization->org_id }}</span>
-                @if ($organization->legacy_org_id)
-                    <span>legacy: <span class="mono">{{ $organization->legacy_org_id }}</span></span>
-                @endif
                 <span>created {{ optional($organization->created_at)->format('Y-m-d') }}</span>
             </div>
         </div>

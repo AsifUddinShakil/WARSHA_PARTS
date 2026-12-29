@@ -70,6 +70,11 @@ class UiTranslator
             return static::withSurroundingWhitespace($text, $trimmed, $dictionary[$trimmed]);
         }
 
+        $decoded = html_entity_decode($trimmed, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        if ($decoded !== $trimmed && isset($dictionary[$decoded])) {
+            return static::withSurroundingWhitespace($text, $trimmed, $dictionary[$decoded]);
+        }
+
         if (preg_match('/^(\d+|\d+%)\s+(.+)$/', $trimmed, $matches) && isset($dictionary[$matches[2]])) {
             return static::withSurroundingWhitespace($text, $trimmed, $matches[1].' '.$dictionary[$matches[2]]);
         }

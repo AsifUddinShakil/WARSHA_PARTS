@@ -16,8 +16,6 @@ return new class extends Migration
             $table->id();
             $table->uuid('request_id')->nullable()->index();
             $table->string('idempotency_key', 100)->nullable();
-            // Stable reference to the original row when backfilled from legacy.
-            $table->string('legacy_ref', 100)->nullable()->unique();
             $table->string('org_id', 50)->index();
             $table->string('org_account_email', 150)->nullable()->index();
             $table->unsignedBigInteger('org_subscription_id')->nullable()->index();
